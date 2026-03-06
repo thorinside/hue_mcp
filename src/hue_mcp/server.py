@@ -64,7 +64,7 @@ def main():
         asyncio.run(test_bridge_connection())
 
         # Run the server with streamable-http transport
-        mcp.run(transport="streamable-http", host="0.0.0.0")
+        mcp.run(transport="streamable-http", host="0.0.0.0", stateless=True)
 
     except KeyboardInterrupt:
         logger.info("Received keyboard interrupt, shutting down...")
