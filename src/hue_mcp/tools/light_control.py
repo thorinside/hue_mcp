@@ -19,6 +19,7 @@ async def hue_control_light(
     light_id: int,
     action: str,
     brightness: Optional[int] = 200,
+    color: Optional[str] = None,
     color_temp: Optional[int] = 366,
     red: Optional[int] = None,
     green: Optional[int] = None,
@@ -33,20 +34,18 @@ async def hue_control_light(
         light_id: Light ID (1-17)
         action: "on", "off", or "toggle"
         brightness: Brightness level (1-254), default 200
-        color_temp: Color temperature (154-500), default 366
-        red: Red component (0-255) for RGB color
-        green: Green component (0-255) for RGB color
-        blue: Blue component (0-255) for RGB color
+        color: Color as a CSS name ("red", "cornflowerblue") or hex string ("#ff0000").
+               This is the easiest way to set color. Takes priority over red/green/blue.
+        color_temp: Color temperature in mireds (154=cool white, 500=warm white), default 366.
+                    Only used when no color or RGB is specified.
+        red: Red component (0-255) — use `color` instead when possible
+        green: Green component (0-255) — use `color` instead when possible
+        blue: Blue component (0-255) — use `color` instead when possible
         hue: Hue value (0-65535) for HSB color
         saturation: Saturation (0-254) for HSB color
 
     Returns:
         JSON string with operation result
-        
-    Note:
-        Color priority: RGB > hue/saturation > color_temp
-        RGB requires all three components (red, green, blue)
-        HSB requires both hue and saturation
     """
     try:
         # Input validation with Pydantic
@@ -54,6 +53,7 @@ async def hue_control_light(
             light_id=light_id,
             action=action,
             brightness=brightness,
+            color=color,
             color_temp=color_temp,
             red=red,
             green=green,
