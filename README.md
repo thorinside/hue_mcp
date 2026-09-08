@@ -50,7 +50,7 @@ Room names from older local mappings must now match an actual bridge group.
 
 ### Prerequisites
 
-- Python 3.8 or higher
+- Python 3.10 or higher
 - Philips Hue Bridge on local network
 - Bridge username (already configured for IP 192.168.1.64)
 
@@ -269,6 +269,9 @@ MIT License - see LICENSE file for details.
 ---
 
 Built with ❤️ using [FastMCP](https://github.com/jlowin/fastmcp) and designed for seamless Claude integration.
+
+FastMCP is pinned to the version verified by the test suite and live deployment.
+Upgrade it deliberately with the MCP integration tests.
 
 ### Deployment on dev.local
 
