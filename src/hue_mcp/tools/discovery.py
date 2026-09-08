@@ -14,7 +14,11 @@ logger = logging.getLogger(__name__)
 @mcp.tool()
 async def hue_list_lights() -> str:
     """
-    List all Hue lights and their current states.
+    Read the complete current light inventory directly from the Hue bridge.
+
+    The JSON data object is keyed by light ID and includes names, capabilities,
+    reachability, and current states. Use these IDs with hue_get_light_state
+    or hue_control_light. No local ID range, cached inventory, or paging applies.
 
     Returns:
         JSON string with all lights and their information

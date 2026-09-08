@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 
 from hue_mcp.hue_client import HueError
 from hue_mcp.server import mcp
@@ -67,8 +68,8 @@ async def test_nonpositive_ids_do_not_reach_bridge(bridge, light_id):
         ("hue_get_light_state", {}),
         ("hue_control_light", {"action": "off"}),
     ):
-        result = await call(name, light_id=light_id, **arguments)
-        assert not result["success"]
+        with pytest.raises(ToolError, match="greater than or equal to 1"):
+            await call(name, light_id=light_id, **arguments)
     bridge.get_light_state.assert_not_awaited()
     bridge.control_light.assert_not_awaited()
 
@@ -144,3 +145,15 @@ async def test_unknown_room_does_not_control_lights(bridge):
     assert "hue_list_rooms" in result["message"]
     bridge.control_light.assert_not_awaited()
     bridge.control_group.assert_not_awaited()
+
+
+async def test_tool_schema_guides_clients_without_fixed_inventory():
+    async with Client(mcp) as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+    for name in ("hue_control_light", "hue_get_light_state"):
+        schema = tools[name].inputSchema["properties"]["light_id"]
+        assert schema["minimum"] == 1
+        assert "maximum" not in schema
+    for name in ("hue_control_light", "hue_control_room"):
+        assert tools[name].inputSchema["properties"]["action"]["enum"] == ["on", "off", "toggle"]
+    assert "hue_list_rooms" in tools

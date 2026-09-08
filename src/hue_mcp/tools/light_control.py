@@ -1,9 +1,9 @@
 """MCP tools for individual light control."""
 
 import logging
-from typing import Optional
+from typing import Annotated, Literal, Optional
 
-from pydantic import ValidationError
+from pydantic import Field, ValidationError
 
 from ..hue_client import HueError
 from ..light_manager import HueResponse, LightControlRequest, LightManager
@@ -16,8 +16,8 @@ logger = logging.getLogger(__name__)
 
 @mcp.tool()
 async def hue_control_light(
-    light_id: int,
-    action: str,
+    light_id: Annotated[int, Field(ge=1)],
+    action: Literal["on", "off", "toggle"],
     brightness: Optional[int] = 200,
     color: Optional[str] = None,
     color_temp: Optional[int] = 366,
@@ -28,7 +28,11 @@ async def hue_control_light(
     saturation: Optional[int] = None,
 ) -> str:
     """
-    Control individual Hue light by ID with color support.
+    Set one light's power, brightness, or color using its current bridge ID.
+
+    Discover IDs with hue_list_lights; IDs have no fixed upper limit. Use "on"
+    to apply brightness/color settings, "off" to turn off, or "toggle" to invert
+    the current power state. Settings apply only when the resulting state is on.
 
     Args:
         light_id: Positive light ID from hue_list_lights
@@ -95,9 +99,12 @@ async def hue_control_light(
 
 
 @mcp.tool()
-async def hue_get_light_state(light_id: int) -> str:
+async def hue_get_light_state(light_id: Annotated[int, Field(ge=1)]) -> str:
     """
-    Get the current state of a specific Hue light.
+    Read one light's name, capabilities, reachability, and current state.
+
+    Use an ID returned by hue_list_lights. This does not change the light.
+    The bridge reports an error if that ID no longer exists.
 
     Args:
         light_id: Positive light ID from hue_list_lights

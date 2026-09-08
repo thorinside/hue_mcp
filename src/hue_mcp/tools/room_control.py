@@ -1,7 +1,7 @@
 """MCP tools for room-based light control with concurrent operations."""
 
 import logging
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import ValidationError
 
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 @mcp.tool()
 async def hue_control_room(
     room: str,
-    action: str,
+    action: Literal["on", "off", "toggle"],
     brightness: Optional[int] = 200,
     color: Optional[str] = None,
     color_temp: Optional[int] = 366,
@@ -28,7 +28,12 @@ async def hue_control_room(
     saturation: Optional[int] = None,
 ) -> str:
     """
-    Control all lights in a room concurrently with color support.
+    Control the current members of a Hue room, zone, or group.
+
+    Call hue_list_rooms for names and IDs. Prefer a group ID if names repeat.
+    Names ignore case and accept underscores for spaces. "all" or "0" targets
+    every light on the bridge. Membership is refreshed on each request.
+    "toggle" inverts each light individually. Color/brightness apply when on.
 
     Args:
         room: Current bridge room/group name or ID from hue_list_rooms; "all" for every light
@@ -73,17 +78,17 @@ async def hue_control_room(
 
         return result.model_dump_json()
 
-    except ValueError as e:
-        error_response = HueResponse(
-            success=False, message=str(e), data={"error_type": "ValidationError"}
-        )
-        return error_response.model_dump_json()
-
     except ValidationError as e:
         error_response = HueResponse(
             success=False,
             message=f"Invalid parameters: {e}",
             data={"validation_errors": e.errors()},
+        )
+        return error_response.model_dump_json()
+
+    except ValueError as e:
+        error_response = HueResponse(
+            success=False, message=str(e), data={"error_type": "ValidationError"}
         )
         return error_response.model_dump_json()
 
