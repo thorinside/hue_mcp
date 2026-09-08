@@ -12,13 +12,6 @@ from hue_mcp.hue_client import AsyncHueClient, HueError
 class TestLightManager:
     """Test LightManager functionality."""
     
-    async def test_light_manager_creation(self):
-        """Test basic LightManager creation."""
-        manager = LightManager()
-        assert manager is not None
-        assert manager.room_mappings is not None
-        assert manager.light_mapping is not None
-    
     async def test_light_control_request_validation(self):
         """Test LightControlRequest validation."""
         # Valid request

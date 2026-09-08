@@ -143,19 +143,6 @@ def mock_config():
         yield mock_cfg
 
 
-@pytest.fixture
-def mock_room_mappings():
-    """Mock room mappings for testing."""
-    return {
-        "kitchen": [10, 12, 13, 17],
-        "bedroom": [1, 4],
-        "office": [7],
-        "basement": [5, 6, 14, 15, 16],
-        "living_room": [3],
-        "all": 0
-    }
-
-
 @pytest_asyncio.fixture
 async def async_context_manager():
     """Helper fixture for async context manager testing."""

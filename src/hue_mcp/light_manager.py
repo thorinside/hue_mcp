@@ -6,7 +6,6 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from pydantic import BaseModel, Field
 
-from .config import LIGHT_MAPPING, ROOM_MAPPINGS
 from .hue_client import AsyncHueClient, HueValidationError
 
 logger = logging.getLogger(__name__)
@@ -129,7 +128,7 @@ def _parse_color_string(color: str) -> Tuple[int, int, int]:
 class LightControlRequest(BaseModel):
     """Request model for individual light control."""
 
-    light_id: int = Field(ge=1, le=17, description="Light ID (1-17)")
+    light_id: int = Field(ge=1, description="Positive light ID returned by hue_list_lights")
     action: str = Field(description="Light action: on, off, toggle")
     brightness: Optional[int] = Field(
         default=200, ge=1, le=254, description="Brightness (1-254)"
@@ -208,22 +207,39 @@ class HueResponse(BaseModel):
 class LightManager:
     """Manager for Hue light control operations."""
 
-    def __init__(self):
-        self.room_mappings = ROOM_MAPPINGS
-        self.light_mapping = LIGHT_MAPPING
-
     def _validate_light_id(self, light_id: int) -> None:
-        """Validate light ID is in valid range."""
-        if light_id < 1 or light_id > 17:
-            raise HueValidationError(f"Light ID {light_id} is not valid. Must be 1-17.")
+        """Validate syntax; the bridge determines whether a light exists."""
+        if not isinstance(light_id, int) or isinstance(light_id, bool) or light_id < 1:
+            raise HueValidationError(f"Light ID must be a positive integer, got {light_id}")
 
-    def _validate_room(self, room: str) -> None:
-        """Validate room name."""
-        if room not in self.room_mappings:
-            available_rooms = list(self.room_mappings.keys())
-            raise HueValidationError(
-                f"Unknown room '{room}'. Available rooms: {available_rooms}"
-            )
+    @staticmethod
+    def _normalize_room(room: str) -> str:
+        return " ".join(room.replace("_", " ").split()).casefold()
+
+    async def _room_light_ids(self, room: str) -> List[int]:
+        """Resolve current membership without retaining a stale local inventory."""
+        async with AsyncHueClient() as client:
+            if self._normalize_room(room) == "all" or room.strip() == "0":
+                return [int(light_id) for light_id in await client.get_lights()]
+            groups = await client.get_groups()
+
+        if room.strip() in groups:
+            group = groups[room.strip()]
+        else:
+            matches = [
+                group_id for group_id, info in groups.items()
+                if self._normalize_room(info.get("name", "")) == self._normalize_room(room)
+            ]
+            if len(matches) > 1:
+                raise HueValidationError(
+                    f"Ambiguous room '{room}'. Use a group ID: {', '.join(matches)}"
+                )
+            if not matches:
+                raise HueValidationError(
+                    f"Unknown room '{room}'. Use hue_list_rooms for current names and IDs."
+                )
+            group = groups[matches[0]]
+        return list(dict.fromkeys(int(light_id) for light_id in group.get("lights", [])))
 
     def _supports_color_temp(self, light_info: Dict[str, Any]) -> bool:
         """Check if light supports color temperature."""
@@ -372,6 +388,8 @@ class LightManager:
         """Control individual light."""
         try:
             self._validate_light_id(request.light_id)
+            if request.action not in ("on", "off", "toggle"):
+                raise HueValidationError(f"Invalid action: {request.action}")
 
             async with AsyncHueClient() as client:
                 # Get light info to determine type and capabilities
@@ -430,13 +448,17 @@ class LightManager:
     async def control_room(self, request: RoomControlRequest) -> HueResponse:
         """Control all lights in a room concurrently."""
         try:
-            self._validate_room(request.room)
+            if request.action not in ("on", "off", "toggle"):
+                raise HueValidationError(f"Invalid action: {request.action}")
 
-            if request.room == "all":
+            all_lights = (
+                self._normalize_room(request.room) == "all" or request.room.strip() == "0"
+            )
+            if all_lights and request.action != "toggle":
                 # Use group 0 for all lights (more efficient)
                 return await self._control_all_lights_group(request)
 
-            light_ids = self.room_mappings[request.room]
+            light_ids = await self._room_light_ids(request.room)
 
             # Control lights concurrently with semaphore to limit concurrent operations
             semaphore = asyncio.Semaphore(5)
@@ -449,6 +471,7 @@ class LightManager:
                             action=request.action,
                             brightness=request.brightness,
                             color_temp=request.color_temp,
+                            color=request.color,
                             red=request.red,
                             green=request.green,
                             blue=request.blue,
@@ -533,11 +556,8 @@ class LightManager:
                         action["ct"] = request.color_temp
                 elif request.action == "off":
                     action["on"] = False
-                elif request.action == "toggle":
-                    # For toggle, we'll turn off all lights for simplicity
-                    # In a more advanced implementation, we could check each light's state
-                    action["on"] = False
 
+                light_ids = [int(light_id) for light_id in await client.get_lights()]
                 result = await client.control_group(0, action)
 
                 logger.info(f"Successfully controlled all lights: {request.action}")
@@ -546,7 +566,7 @@ class LightManager:
                     success=True,
                     message=f"All lights {request.action} successfully",
                     data=result,
-                    lights_affected=list(range(1, 18)),  # All possible light IDs
+                    lights_affected=light_ids,
                 )
 
         except Exception as e:
@@ -587,6 +607,19 @@ class LightManager:
 
         except Exception as e:
             logger.error(f"Failed to list lights: {e}")
+            return HueResponse(
+                success=False, message=str(e), data={"error_type": type(e).__name__}
+            )
+
+    async def list_rooms(self) -> HueResponse:
+        """Return all current bridge groups, including rooms and zones."""
+        try:
+            async with AsyncHueClient() as client:
+                groups = await client.get_groups()
+            return HueResponse(
+                success=True, message=f"Retrieved {len(groups)} rooms and groups", data=groups
+            )
+        except Exception as e:
             return HueResponse(
                 success=False, message=str(e), data={"error_type": type(e).__name__}
             )

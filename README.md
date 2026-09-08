@@ -4,8 +4,8 @@ A production-ready Model Context Protocol (MCP) server that enables Claude to co
 
 ## Features
 
-- **🏠 Room-based Control**: Control lights by room (kitchen, bedroom, office, basement, living_room)
-- **💡 Individual Light Control**: Control specific lights by ID (1-17)
+- **🏠 Room-based Control**: Control current Hue rooms, zones, and groups by name or ID
+- **💡 Individual Light Control**: Control any light ID returned by the bridge
 - **🔍 Light Discovery**: List all lights and get their current states
 - **🌉 Bridge Integration**: Discover and test connectivity to Hue bridge
 - **⚡ High Performance**: Async operations with connection pooling and rate limiting
@@ -20,16 +20,25 @@ A production-ready Model Context Protocol (MCP) server that enables Claude to co
 | `hue_control_room` | Control all lights in a room | `room`, `action`, `brightness?`, `color_temp?` |
 | `hue_get_light_state` | Get current state of a light | `light_id` |
 | `hue_list_lights` | List all lights and states | None |
+| `hue_list_rooms` | List current bridge rooms, zones, and groups with membership | None |
 | `hue_discover_bridge` | Test bridge connectivity | None |
 
-### Supported Rooms
+### Rooms and Lights
 
-- `kitchen` - Controls lights: 10, 12, 13, 17 (stove_1, toaster_1, toaster_2, stove_2)
-- `bedroom` - Controls lights: 1, 4 (neals_lamp, bonnies_lamp)
-- `office` - Controls lights: 7 (office)
-- `basement` - Controls lights: 5, 6, 14, 15, 16 (basement_e, basement_w, stairway, batcave_color_1, batcave_color_2)
-- `living_room` - Controls lights: 3 (small_reading_lamp)
-- `all` - Controls all lights using group 0
+The bridge is the source of truth. No light IDs, room names, or memberships
+are configured in code, and inventory is fetched on each request.
+
+- Call `hue_list_lights` for current light IDs and states.
+- Call `hue_list_rooms` for current rooms, zones, and groups with IDs and membership.
+- Pass a group ID or name to `hue_control_room`. Names are case-insensitive;
+  underscores can replace spaces (for example, `living_room`).
+- If multiple groups share a name, use the group ID to select one explicitly.
+- `all` or `0` targets every light currently on the bridge.
+- Positive light IDs are checked by the bridge, including IDs above 17.
+  Missing lights return the bridge's error.
+
+New lights and Hue app room edits take effect on the next request without a restart.
+Room names from older local mappings must now match an actual bridge group.
 
 ### Supported Actions
 
@@ -101,7 +110,7 @@ Add this configuration to your Claude Desktop MCP settings:
 
 Once integrated with Claude Desktop, you can use natural language commands:
 
-- **"Turn on the kitchen lights"** → Turns on lights 10, 12, 13, 17
+- **"Turn on the kitchen lights"** → Turns on the bridge's current kitchen members
 - **"Set office light to 50% brightness"** → Dims office light (ID 7) to ~127 brightness
 - **"Turn off all lights"** → Turns off all lights using group control
 - **"What lights are currently on?"** → Lists all lights with their current states
@@ -242,8 +251,8 @@ python -m hue_mcp
 
 - **IP Address**: 192.168.1.64
 - **Username**: cJdzxhKlxr2h92jwDkTv-DvpOxglPxn147UEg1Gp
-- **Light Range**: IDs 1-17
-- **Configured Rooms**: kitchen, bedroom, office, basement, living_room
+- **Light IDs**: Discovered from the bridge
+- **Rooms and Groups**: Discovered from the bridge
 
 ## License
 
@@ -260,3 +269,15 @@ MIT License - see LICENSE file for details.
 ---
 
 Built with ❤️ using [FastMCP](https://github.com/jlowin/fastmcp) and designed for seamless Claude integration.
+
+### Deployment on dev.local
+
+The active service is `hue-mcp` in `~/nosuch/mcp-gateway/docker-compose.yml`,
+built from this repository. Rebuild only that service after pulling changes:
+
+```sh
+cd ~/nosuch/mcp-gateway
+docker compose up -d --build --no-deps hue-mcp
+```
+
+Do not run the standalone Compose service alongside it: both bind host port 8000.

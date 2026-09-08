@@ -75,3 +75,13 @@ async def hue_discover_bridge() -> str:
             data={"error_type": "UnexpectedError"},
         )
         return error_response.model_dump_json()
+
+
+@mcp.tool()
+async def hue_list_rooms() -> str:
+    """List current bridge rooms, zones, and groups with IDs, names, and light IDs.
+
+    Use a returned group ID or name with hue_control_room. Membership is read
+    from the bridge on every call; "all" or "0" targets every bridge light.
+    """
+    return (await LightManager().list_rooms()).model_dump_json()

@@ -29,7 +29,7 @@ class TestHueControlLight:
             mock_manager.control_light.return_value = expected_response
             
             # Test - Call the underlying function from the FastMCP tool
-            result = await light_control.hue_control_light.fn(
+            result = await getattr(light_control.hue_control_light, "fn", light_control.hue_control_light)(
                 light_id=1,
                 action="on",
                 brightness=200,
@@ -66,7 +66,7 @@ class TestHueControlLight:
             mock_manager.control_light.return_value = expected_response
             
             # Test
-            result = await light_control.hue_control_light.fn(
+            result = await getattr(light_control.hue_control_light, "fn", light_control.hue_control_light)(
                 light_id=5,
                 action="off"
             )
@@ -92,7 +92,7 @@ class TestHueControlLight:
             mock_manager.control_light.return_value = expected_response
             
             # Test
-            result = await light_control.hue_control_light.fn(
+            result = await getattr(light_control.hue_control_light, "fn", light_control.hue_control_light)(
                 light_id=3,
                 action="toggle",
                 brightness=150
@@ -104,7 +104,7 @@ class TestHueControlLight:
     
     async def test_invalid_light_id_low(self):
         """Test with light ID below valid range."""
-        result = await light_control.hue_control_light.fn(
+        result = await getattr(light_control.hue_control_light, "fn", light_control.hue_control_light)(
             light_id=0,
             action="on"
         )
@@ -113,10 +113,10 @@ class TestHueControlLight:
         assert result_dict["success"] is False
         assert "validation_errors" in result_dict["data"]
     
-    async def test_invalid_light_id_high(self):
-        """Test with light ID above valid range."""
-        result = await light_control.hue_control_light.fn(
-            light_id=18,
+    async def test_invalid_light_id_negative(self):
+        """Test with a negative light ID."""
+        result = await getattr(light_control.hue_control_light, "fn", light_control.hue_control_light)(
+            light_id=-1,
             action="on"
         )
         
@@ -126,7 +126,7 @@ class TestHueControlLight:
     
     async def test_invalid_action(self):
         """Test with invalid action parameter."""
-        result = await light_control.hue_control_light.fn(
+        result = await getattr(light_control.hue_control_light, "fn", light_control.hue_control_light)(
             light_id=1,
             action="invalid_action"
         )
@@ -137,7 +137,7 @@ class TestHueControlLight:
     
     async def test_invalid_brightness_low(self):
         """Test with brightness below valid range."""
-        result = await light_control.hue_control_light.fn(
+        result = await getattr(light_control.hue_control_light, "fn", light_control.hue_control_light)(
             light_id=1,
             action="on",
             brightness=0
@@ -149,7 +149,7 @@ class TestHueControlLight:
     
     async def test_invalid_brightness_high(self):
         """Test with brightness above valid range."""
-        result = await light_control.hue_control_light.fn(
+        result = await getattr(light_control.hue_control_light, "fn", light_control.hue_control_light)(
             light_id=1,
             action="on",
             brightness=255
@@ -161,7 +161,7 @@ class TestHueControlLight:
     
     async def test_invalid_color_temp_low(self):
         """Test with color temperature below valid range."""
-        result = await light_control.hue_control_light.fn(
+        result = await getattr(light_control.hue_control_light, "fn", light_control.hue_control_light)(
             light_id=1,
             action="on",
             color_temp=150
@@ -173,7 +173,7 @@ class TestHueControlLight:
     
     async def test_invalid_color_temp_high(self):
         """Test with color temperature above valid range."""
-        result = await light_control.hue_control_light.fn(
+        result = await getattr(light_control.hue_control_light, "fn", light_control.hue_control_light)(
             light_id=1,
             action="on",
             color_temp=501
@@ -192,7 +192,7 @@ class TestHueControlLight:
             mock_manager.control_light.side_effect = HueError("Bridge connection failed")
             
             # Test
-            result = await light_control.hue_control_light.fn(
+            result = await getattr(light_control.hue_control_light, "fn", light_control.hue_control_light)(
                 light_id=1,
                 action="on"
             )
@@ -212,7 +212,7 @@ class TestHueControlLight:
             mock_manager.control_light.side_effect = RuntimeError("Unexpected error")
             
             # Test
-            result = await light_control.hue_control_light.fn(
+            result = await getattr(light_control.hue_control_light, "fn", light_control.hue_control_light)(
                 light_id=1,
                 action="on"
             )
@@ -245,7 +245,7 @@ class TestHueGetLightState:
             mock_manager.get_light_status.return_value = expected_response
             
             # Test
-            result = await light_control.hue_get_light_state.fn(light_id=1)
+            result = await getattr(light_control.hue_get_light_state, "fn", light_control.hue_get_light_state)(light_id=1)
             
             # Assertions
             result_dict = json.loads(result)
@@ -258,7 +258,7 @@ class TestHueGetLightState:
     
     async def test_invalid_light_id_type(self):
         """Test with non-integer light ID."""
-        result = await light_control.hue_get_light_state.fn(light_id="invalid")
+        result = await getattr(light_control.hue_get_light_state, "fn", light_control.hue_get_light_state)(light_id="invalid")
         
         result_dict = json.loads(result)
         assert result_dict["success"] is False
@@ -266,19 +266,19 @@ class TestHueGetLightState:
     
     async def test_invalid_light_id_low(self):
         """Test with light ID below valid range."""
-        result = await light_control.hue_get_light_state.fn(light_id=0)
+        result = await getattr(light_control.hue_get_light_state, "fn", light_control.hue_get_light_state)(light_id=0)
         
         result_dict = json.loads(result)
         assert result_dict["success"] is False
-        assert "must be an integer between 1 and 17" in result_dict["message"]
+        assert "must be a positive integer" in result_dict["message"]
     
-    async def test_invalid_light_id_high(self):
-        """Test with light ID above valid range."""
-        result = await light_control.hue_get_light_state.fn(light_id=18)
+    async def test_invalid_light_id_negative(self):
+        """Test with a negative light ID."""
+        result = await getattr(light_control.hue_get_light_state, "fn", light_control.hue_get_light_state)(light_id=-1)
         
         result_dict = json.loads(result)
         assert result_dict["success"] is False
-        assert "must be an integer between 1 and 17" in result_dict["message"]
+        assert "must be a positive integer" in result_dict["message"]
     
     async def test_hue_error_handling(self):
         """Test handling of HueError from manager."""
@@ -289,7 +289,7 @@ class TestHueGetLightState:
             mock_manager.get_light_status.side_effect = HueValidationError("Light not found")
             
             # Test
-            result = await light_control.hue_get_light_state.fn(light_id=1)
+            result = await getattr(light_control.hue_get_light_state, "fn", light_control.hue_get_light_state)(light_id=1)
             
             # Assertions
             result_dict = json.loads(result)
@@ -306,7 +306,7 @@ class TestHueGetLightState:
             mock_manager.get_light_status.side_effect = RuntimeError("Unexpected error")
             
             # Test
-            result = await light_control.hue_get_light_state.fn(light_id=1)
+            result = await getattr(light_control.hue_get_light_state, "fn", light_control.hue_get_light_state)(light_id=1)
             
             # Assertions
             result_dict = json.loads(result)

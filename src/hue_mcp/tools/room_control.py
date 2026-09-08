@@ -5,7 +5,6 @@ from typing import Optional
 
 from pydantic import ValidationError
 
-from ..config import ROOM_MAPPINGS
 from ..hue_client import HueError
 from ..light_manager import HueResponse, LightManager, RoomControlRequest
 
@@ -32,7 +31,7 @@ async def hue_control_room(
     Control all lights in a room concurrently with color support.
 
     Args:
-        room: Room name (kitchen, bedroom, office, basement, living_room, all)
+        room: Current bridge room/group name or ID from hue_list_rooms; "all" for every light
         action: "on", "off", or "toggle"
         brightness: Brightness level (1-254), default 200
         color: Color as a CSS name ("red", "cornflowerblue") or hex string ("#ff0000").
@@ -49,13 +48,6 @@ async def hue_control_room(
         JSON string with operation result and lights affected
     """
     try:
-        # Validate room name
-        if room not in ROOM_MAPPINGS:
-            available_rooms = list(ROOM_MAPPINGS.keys())
-            raise ValueError(
-                f"Unknown room '{room}'. Available rooms: {available_rooms}"
-            )
-
         # Input validation with Pydantic
         request = RoomControlRequest(
             room=room,
@@ -74,7 +66,7 @@ async def hue_control_room(
         manager = LightManager()
         result = await manager.control_room(request)
 
-        lights_count = len(ROOM_MAPPINGS[room]) if room != "all" else "all"
+        lights_count = len(result.lights_affected or [])
         logger.info(
             f"Room control tool executed: {room} ({lights_count} lights) {action}"
         )

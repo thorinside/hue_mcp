@@ -97,39 +97,3 @@ config = HueConfig.from_env()
 HUE_BRIDGE_IP = config.bridge_ip
 HUE_USERNAME = config.username
 HUE_BASE_URL = config.base_url
-
-# Room mappings from PRD specification
-ROOM_MAPPINGS = {
-    "kitchen": [10, 12, 13, 17],  # stove_1, toaster_1, toaster_2, stove_2
-    "bedroom": [1, 4],  # neals_lamp, bonnies_lamp
-    "office": [7],  # office
-    "basement": [
-        5,
-        6,
-        14,
-        15,
-        16,
-    ],  # basement_e, basement_w, stairway, batcave_color_1, batcave_color_2
-    "living_room": [3],  # small_reading_lamp
-    "all": 0,  # Special group ID for all lights
-}
-
-# Light name mappings
-LIGHT_MAPPING = {
-    "neals_lamp": 1,
-    "tall_lamp": 2,
-    "small_reading_lamp": 3,
-    "bonnies_lamp": 4,
-    "basement_e": 5,
-    "basement_w": 6,
-    "office": 7,
-    "door_1": 8,
-    "door_2": 9,
-    "stove_1": 10,
-    "toaster_1": 12,
-    "toaster_2": 13,
-    "stairway": 14,
-    "batcave_color_1": 15,
-    "batcave_color_2": 16,
-    "stove_2": 17,
-}

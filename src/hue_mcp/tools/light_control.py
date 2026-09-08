@@ -31,7 +31,7 @@ async def hue_control_light(
     Control individual Hue light by ID with color support.
 
     Args:
-        light_id: Light ID (1-17)
+        light_id: Positive light ID from hue_list_lights
         action: "on", "off", or "toggle"
         brightness: Brightness level (1-254), default 200
         color: Color as a CSS name ("red", "cornflowerblue") or hex string ("#ff0000").
@@ -100,16 +100,16 @@ async def hue_get_light_state(light_id: int) -> str:
     Get the current state of a specific Hue light.
 
     Args:
-        light_id: Light ID (1-17)
+        light_id: Positive light ID from hue_list_lights
 
     Returns:
         JSON string with light state information
     """
     try:
         # Validate light ID
-        if not isinstance(light_id, int) or light_id < 1 or light_id > 17:
+        if not isinstance(light_id, int) or isinstance(light_id, bool) or light_id < 1:
             raise ValueError(
-                f"Light ID must be an integer between 1 and 17, got {light_id}"
+                f"Light ID must be a positive integer, got {light_id}"
             )
 
         # Business logic delegation to manager
