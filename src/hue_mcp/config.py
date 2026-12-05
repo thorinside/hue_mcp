@@ -4,7 +4,7 @@ import ipaddress
 import os
 
 from dotenv import load_dotenv
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 load_dotenv()
 
@@ -12,13 +12,10 @@ load_dotenv()
 class HueConfig(BaseModel):
     """Configuration for Hue bridge connection."""
 
-    bridge_ip: str = Field(
-        default="192.168.1.64", description="IP address of the Hue bridge"
-    )
-    username: str = Field(
-        default="cJdzxhKlxr2h92jwDkTv-DvpOxglPxn147UEg1Gp",
-        description="Hue bridge username",
-    )
+    model_config = ConfigDict(hide_input_in_errors=True)
+
+    bridge_ip: str = Field(description="IP address of the Hue bridge")
+    username: str = Field(description="Hue bridge application key", repr=False)
     log_level: str = Field(default="INFO", description="Logging level")
     timeout_connect: float = Field(
         default=5.0, ge=1.0, le=30.0, description="Connection timeout in seconds"
@@ -53,8 +50,10 @@ class HueConfig(BaseModel):
     @classmethod
     def validate_username(cls, v):
         """Validate username format."""
-        if not v or len(v) < 10:
-            raise ValueError("Username must be at least 10 characters long")
+        if len(v) < 10 or v in {"INSERT_USERNAME_HERE", "your_username_here"}:
+            raise ValueError(
+                "HUE_USERNAME must be a Hue Bridge application key of at least 10 characters"
+            )
         return v
 
     @field_validator("log_level")
@@ -69,11 +68,19 @@ class HueConfig(BaseModel):
     @classmethod
     def from_env(cls) -> "HueConfig":
         """Create configuration from environment variables."""
+        required = {
+            name: os.getenv(name, "").strip()
+            for name in ("HUE_BRIDGE_IP", "HUE_USERNAME")
+        }
+        missing = [name for name, value in required.items() if not value]
+        if missing:
+            raise RuntimeError(
+                f"Missing Hue configuration: {', '.join(missing)}. "
+                "Set the variables in your environment or local .env file."
+            )
         return cls(
-            bridge_ip=os.getenv("HUE_BRIDGE_IP", "192.168.1.64"),
-            username=os.getenv(
-                "HUE_USERNAME", "cJdzxhKlxr2h92jwDkTv-DvpOxglPxn147UEg1Gp"
-            ),
+            bridge_ip=required["HUE_BRIDGE_IP"],
+            username=required["HUE_USERNAME"],
             log_level=os.getenv("LOG_LEVEL", "INFO"),
             timeout_connect=float(os.getenv("HUE_TIMEOUT_CONNECT", "5.0")),
             timeout_read=float(os.getenv("HUE_TIMEOUT_READ", "10.0")),

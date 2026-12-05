@@ -10,7 +10,7 @@ description: |
 
 **Deliverable**: Complete Python MCP server package with 5 core tools (hue_control_light, hue_control_room, hue_list_lights, hue_get_light_state, hue_discover_bridge) that can be deployed and integrated with Claude Desktop.
 
-**Success Definition**: Claude can successfully control actual Hue lights at IP 192.168.1.64 through natural language commands like "turn on kitchen lights", "set office to 50% brightness", and "what lights are currently on?" with sub-second response times and graceful error handling.
+**Success Definition**: Claude can successfully control actual Hue lights at IP 192.0.2.10 through natural language commands like "turn on kitchen lights", "set office to 50% brightness", and "what lights are currently on?" with sub-second response times and graceful error handling.
 
 ## User Persona
 
@@ -21,7 +21,7 @@ description: |
 **User Journey**: 
 1. User tells Claude "turn on the kitchen lights"
 2. Claude calls hue_control_room with room="kitchen", action="on"
-3. MCP server authenticates with bridge at 192.168.1.64
+3. MCP server authenticates with bridge at 192.0.2.10
 4. Server controls lights [10, 12, 13, 17] concurrently
 5. Returns success confirmation to Claude
 6. Claude responds to user with natural language confirmation
@@ -46,7 +46,7 @@ MCP server that exposes 5 tools for comprehensive Hue light control:
 ### Success Criteria
 
 - [ ] All 5 MCP tools implemented and functional (hue_control_light, hue_control_room, hue_list_lights, hue_get_light_state, hue_discover_bridge)
-- [ ] Successfully controls actual Hue lights at 192.168.1.64 using hardcoded username
+- [ ] Successfully controls actual Hue lights at 192.0.2.10 using hardcoded username
 - [ ] Response times under 1 second for single light operations, under 3 seconds for room operations
 - [ ] Graceful error handling for network timeouts, invalid light IDs, and bridge connectivity issues
 - [ ] Room mappings work correctly (kitchen: [10,12,13,17], bedroom: [1,4], etc.)
@@ -151,8 +151,8 @@ hue-mcp-server/
 # Don't create new clients for each request
 
 # CRITICAL: Hue bridge uses hardcoded IP and username for this implementation
-HUE_BRIDGE_IP = "192.168.1.64"
-HUE_USERNAME = "cJdzxhKlxr2h92jwDkTv-DvpOxglPxn147UEg1Gp"
+HUE_BRIDGE_IP = "192.0.2.10"
+HUE_USERNAME = "INSERT_USERNAME_HERE"
 
 # CRITICAL: Room mappings are hardcoded per PRD requirements
 ROOM_MAPPINGS = {
@@ -404,7 +404,7 @@ class RateLimitedHueClient:
 ```yaml
 ENVIRONMENT:
   - add to: .env.example
-  - variables: "HUE_BRIDGE_IP=192.168.1.64\nHUE_USERNAME=cJdzxhKlxr2h92jwDkTv-DvpOxglPxn147UEg1Gp\nLOG_LEVEL=INFO"
+  - variables: "HUE_BRIDGE_IP=192.0.2.10\nHUE_USERNAME=INSERT_USERNAME_HERE\nLOG_LEVEL=INFO"
 
 CLAUDE_DESKTOP:
   - add to: README.md Claude Integration section
@@ -533,7 +533,7 @@ wait
 ### Feature Validation
 
 - [ ] All 5 MCP tools (hue_control_light, hue_control_room, hue_list_lights, hue_get_light_state, hue_discover_bridge) implemented and working
-- [ ] Bridge connectivity test successful at 192.168.1.64 with provided username
+- [ ] Bridge connectivity test successful at 192.0.2.10 with provided username
 - [ ] Room mappings working correctly (kitchen: [10,12,13,17], bedroom: [1,4], etc.)
 - [ ] Light control response times under 1 second for individual lights
 - [ ] Room control response times under 3 seconds for multiple lights

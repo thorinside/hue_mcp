@@ -1,11 +1,18 @@
 """Pytest configuration and fixtures for Hue MCP server tests."""
 
+import os
+
 import pytest
 import pytest_asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 from typing import Dict, Any
 
 import httpx
+
+# Only synthetic configuration, even if the developer has a real bridge configured.
+def pytest_configure():
+    os.environ["HUE_BRIDGE_IP"] = "192.0.2.10"
+    os.environ["HUE_USERNAME"] = "test-application-key"
 
 
 @pytest.fixture

@@ -6,7 +6,7 @@
 ```python
 # One-time bridge setup (already completed for this implementation)
 bridge_ip = "192.168.1.64"
-username = "cJdzxhKlxr2h92jwDkTv-DvpOxglPxn147UEg1Gp"  # Pre-configured
+username = "INSERT_USERNAME_HERE"  # Pre-configured
 
 # API Base URL Pattern
 base_url = f"http://{bridge_ip}/api/{username}"

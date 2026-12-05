@@ -52,7 +52,7 @@ Room names from older local mappings must now match an actual bridge group.
 
 - Python 3.10 or higher
 - Philips Hue Bridge on local network
-- Bridge username (already configured for IP 192.168.1.64)
+- Bridge username (already configured for IP 192.0.2.10)
 
 ### Install Dependencies
 
@@ -71,10 +71,10 @@ pip install -e ".[dev]"
    cp .env.example .env
    ```
 
-2. Edit `.env` file if needed (default values work for the configured setup):
+2. Set both required values in your local `.env` or environment. Replace the example IP with your bridge IP and get the application key from `python setup.py`. Do not commit your `.env`.
    ```
-   HUE_BRIDGE_IP=192.168.1.64
-   HUE_USERNAME=cJdzxhKlxr2h92jwDkTv-DvpOxglPxn147UEg1Gp
+   HUE_BRIDGE_IP=192.0.2.10
+   HUE_USERNAME=INSERT_USERNAME_HERE
    LOG_LEVEL=INFO
    ```
 
@@ -208,8 +208,8 @@ The server includes comprehensive error handling for:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `HUE_BRIDGE_IP` | `192.168.1.64` | IP address of Hue bridge |
-| `HUE_USERNAME` | (configured) | Bridge authentication username |
+| `HUE_BRIDGE_IP` | Required | IP address of Hue bridge |
+| `HUE_USERNAME` | Required | Hue Bridge application key |
 | `LOG_LEVEL` | `INFO` | Logging level (DEBUG, INFO, WARNING, ERROR) |
 | `HUE_TIMEOUT_CONNECT` | `5.0` | Connection timeout (seconds) |
 | `HUE_TIMEOUT_READ` | `10.0` | Read timeout (seconds) |
@@ -223,7 +223,7 @@ The server includes comprehensive error handling for:
 
 **Bridge Not Found**
 ```
-Error: Failed to connect to Hue bridge at 192.168.1.64
+Error: Failed to connect to Hue bridge at 192.0.2.10
 Solution: Verify bridge IP and network connectivity
 ```
 
@@ -249,8 +249,8 @@ python -m hue_mcp
 
 ### Bridge Information
 
-- **IP Address**: 192.168.1.64
-- **Username**: cJdzxhKlxr2h92jwDkTv-DvpOxglPxn147UEg1Gp
+- **IP Address**: 192.0.2.10
+- **Username**: INSERT_USERNAME_HERE
 - **Light IDs**: Discovered from the bridge
 - **Rooms and Groups**: Discovered from the bridge
 

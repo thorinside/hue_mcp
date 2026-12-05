@@ -11,8 +11,8 @@ services:
     
     # Environment variables - customize these for your setup
     environment:
-      - HUE_BRIDGE_IP=${HUE_BRIDGE_IP:-192.168.1.64}
-      - HUE_USERNAME=${HUE_USERNAME:-your_username_here}
+      - HUE_BRIDGE_IP=${HUE_BRIDGE_IP:?Set HUE_BRIDGE_IP}
+      - HUE_USERNAME=${HUE_USERNAME:?Set HUE_USERNAME}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - HUE_TIMEOUT_CONNECT=5.0
       - HUE_TIMEOUT_READ=10.0

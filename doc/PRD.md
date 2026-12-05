@@ -12,8 +12,8 @@ Build a Model Context Protocol (MCP) server that provides Claude with direct con
 - **Status Queries**: Get current state of lights/rooms
 
 ### Network Architecture
-- Server runs on local machine with access to Hue bridge at `192.168.1.64`
-- Uses Hue bridge username: `cJdzxhKlxr2h92jwDkTv-DvpOxglPxn147UEg1Gp`
+- Server runs on local machine with access to Hue bridge at `192.0.2.10`
+- Uses Hue bridge username: `INSERT_USERNAME_HERE`
 - Exposes MCP interface for Claude to call remotely
 
 ## Technical Specifications
@@ -95,8 +95,8 @@ hue-mcp-server/
 
 ### Environment Variables
 ```bash
-HUE_BRIDGE_IP=192.168.1.64
-HUE_USERNAME=cJdzxhKlxr2h92jwDkTv-DvpOxglPxn147UEg1Gp
+HUE_BRIDGE_IP=192.0.2.10
+HUE_USERNAME=INSERT_USERNAME_HERE
 MCP_SERVER_PORT=3001
 LOG_LEVEL=INFO
 ```
@@ -126,9 +126,9 @@ LIGHT_MAPPING = {
 ## API Implementation Details
 
 ### Hue Bridge Endpoints
-- **Get lights**: `GET http://192.168.1.64/api/{username}/lights`
-- **Control light**: `PUT http://192.168.1.64/api/{username}/lights/{id}/state`
-- **Control group**: `PUT http://192.168.1.64/api/{username}/groups/{id}/action`
+- **Get lights**: `GET http://192.0.2.10/api/{username}/lights`
+- **Control light**: `PUT http://192.0.2.10/api/{username}/lights/{id}/state`
+- **Control group**: `PUT http://192.0.2.10/api/{username}/groups/{id}/action`
 
 ### Error Handling
 - Handle network timeouts (5-second timeout)

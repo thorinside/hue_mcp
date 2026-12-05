@@ -43,8 +43,6 @@ USER hue
 
 # Set environment variables
 ENV PYTHONPATH=/app/src
-ENV HUE_BRIDGE_IP=192.168.1.64
-ENV HUE_USERNAME=your_username_here
 ENV LOG_LEVEL=INFO
 ENV PYTHONUNBUFFERED=1
 

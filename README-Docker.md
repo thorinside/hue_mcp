@@ -21,11 +21,11 @@ Ensure the Docker host can reach your Hue bridge:
 
 ```bash
 # Test from host
-curl http://192.168.1.64/api
+curl http://192.0.2.10/api
 
 # Test from container (if already built)
 docker run --rm --network host hue-mcp-server:latest \
-  python -c "import httpx; print('Bridge reachable:', httpx.get('http://192.168.1.64/api').status_code)"
+  python -c "import httpx; print('Bridge reachable:', httpx.get('http://192.0.2.10/api').status_code)"
 ```
 
 ### 3. Build and Run with Docker Compose
@@ -52,7 +52,7 @@ docker run -d \
   --name hue-mcp-server \
   --restart unless-stopped \
   --network host \
-  -e HUE_BRIDGE_IP=192.168.1.64 \
+  -e HUE_BRIDGE_IP=192.0.2.10 \
   -e HUE_USERNAME=your_username_here \
   hue-mcp-server
 ```
@@ -105,9 +105,11 @@ Ensure these ports are accessible:
 
 ## Environment Variables
 
+Set both required values in your environment or an untracked `.env` file before starting the service. Replace the documentation IP and key placeholders with your own values.
+
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
-| `HUE_BRIDGE_IP` | IP address of your Hue bridge | `192.168.1.64` | ✅ |
+| `HUE_BRIDGE_IP` | IP address of your Hue bridge | - | ✅ |
 | `HUE_USERNAME` | Bridge username (min 10 chars) | - | ✅ |
 | `LOG_LEVEL` | Logging level | `INFO` | ❌ |
 | `HUE_TIMEOUT_CONNECT` | Connection timeout (seconds) | `5.0` | ❌ |
@@ -170,7 +172,7 @@ docker service create \
   --name hue-mcp-server \
   --replicas 1 \
   --network host \
-  --env HUE_BRIDGE_IP=192.168.1.64 \
+  --env HUE_BRIDGE_IP=192.0.2.10 \
   --env HUE_USERNAME=your_username_here \
   --limit-memory 128M \
   --limit-cpu 0.5 \
@@ -199,7 +201,7 @@ spec:
         image: hue-mcp-server:latest
         env:
         - name: HUE_BRIDGE_IP
-          value: "192.168.1.64"
+          value: "192.0.2.10"
         - name: HUE_USERNAME
           valueFrom:
             secretKeyRef:
@@ -230,16 +232,16 @@ docker run -it --rm hue-mcp-server /bin/sh
 #### Bridge not reachable
 ```bash
 # Test from host
-ping 192.168.1.64
-curl http://192.168.1.64/api
+ping 192.0.2.10
+curl http://192.0.2.10/api
 
 # Test from container with host network
 docker run --rm --network host hue-mcp-server \
-  python -c "import httpx; print(httpx.get('http://192.168.1.64/api').status_code)"
+  python -c "import httpx; print(httpx.get('http://192.0.2.10/api').status_code)"
 
 # Test from container with bridge network
 docker run --rm --network bridge hue-mcp-server \
-  python -c "import httpx; print(httpx.get('http://192.168.1.64/api').status_code)"
+  python -c "import httpx; print(httpx.get('http://192.0.2.10/api').status_code)"
 ```
 
 #### Docker network issues
@@ -288,7 +290,7 @@ docker run --network hue-net --ip=192.168.1.200 hue-mcp-server
 #### Corporate firewall
 ```bash
 # Check if HTTP traffic is blocked
-telnet 192.168.1.64 80
+telnet 192.0.2.10 80
 
 # Use bridge mode if host networking is restricted
 docker run --network bridge -p 8080:8080 hue-mcp-server
